@@ -24,14 +24,18 @@ class ExtractionService:
         await doc_repo.create(file_id=file_id)
         logger.info("Extraction queued for file_id=%s", file_id)
 
-    # ── Background task (runs outside the request session) ────────────────────
+    # background task (runs outside the request session) 
 
     @staticmethod
-    async def run(file_id: uuid.UUID) -> None:
+    async def run(file_id: uuid.UUID, namespace: str = "default") -> None:
         """
-        Standalone coroutine designed to run as a FastAPI BackgroundTask.
-        Opens its own DB session so it's fully decoupled from the request lifecycle.
+        standalone coroutine designed to run as a FastAPI BackgroundTask
+        opens its own DB session so it's fully decoupled from the request lifecycle
+        on successful extraction, triggers vector indexing automatically
         """
+        # import here to avoid circular imports
+        from backend.app.services.vector_service import VectorService
+
         logger.info("Background extraction started for file_id=%s", file_id)
 
         async with AsyncSessionLocal() as session:
@@ -48,7 +52,6 @@ class ExtractionService:
                 logger.error("Extraction aborted — document record missing for file_id=%s", file_id)
                 return
 
-            # Mark as processing
             await doc_repo.update_status(doc, ExtractionStatus.processing)
             await session.commit()
 
@@ -63,8 +66,13 @@ class ExtractionService:
                 await doc_repo.update_status(doc, ExtractionStatus.failed, error=str(exc))
                 await session.commit()
                 logger.error("Extraction failed for file_id=%s: %s", file_id, exc)
+                return
 
             except Exception as exc:
                 await doc_repo.update_status(doc, ExtractionStatus.failed, error=f"Unexpected error: {exc}")
                 await session.commit()
                 logger.exception("Unexpected extraction error for file_id=%s", file_id)
+                return
+
+        # extraction succeeded — kick off vector indexing (creates its own Qdrant client)
+        await VectorService.run(file_id, namespace)

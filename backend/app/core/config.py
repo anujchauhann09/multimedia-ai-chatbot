@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     # Gemini
     GEMINI_API_KEY: str = ""
     GEMINI_API_MODEL: str = "gemini-2.5-flash"       # used for LLM / chat
-    GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"  # used for vector embeddings
+    GEMINI_EMBEDDING_MODEL: str = "models/gemini-embedding-001"  # used for vector embeddings
 
     # Whisper
     WHISPER_HOST: str = "whisper"
