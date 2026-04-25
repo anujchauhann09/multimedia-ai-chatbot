@@ -38,3 +38,9 @@ class DocumentRepository:
         await self._session.flush()
         await self._session.refresh(doc)
         return doc
+
+    async def update_summary(self, doc: Document, summary: str) -> Document:
+        doc.summary = summary
+        await self._session.flush()
+        await self._session.refresh(doc)
+        return doc

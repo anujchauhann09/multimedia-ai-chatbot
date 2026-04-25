@@ -13,6 +13,7 @@ class DocumentResponse(BaseModel):
     file_id: uuid.UUID
     status: ExtractionStatus
     content: str | None
+    summary: str | None
     error: str | None
     created_at: datetime
     updated_at: datetime

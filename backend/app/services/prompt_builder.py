@@ -4,13 +4,19 @@ If the answer cannot be found in the context, say "I don't have enough informati
 Do not make up information or use outside knowledge.\
 """
 
+SUMMARY_PROMPT_TEMPLATE = """\
+You are a summarization assistant. Produce a clear, concise summary of the following document.
+Focus on the key points, main topics, and important conclusions.
+Do not add information that is not present in the document.
+
+### Document
+{content}
+
+### Summary\
+"""
+
 
 def build_rag_prompt(question: str, chunks: list[dict]) -> str:
-    """
-    sssemble a RAG prompt from retrieved chunks..
-
-    chunks: list of dicts with at least a 'text' key (as returned by VectorService.search)
-    """
     if not chunks:
         context_block = "No relevant context found."
     else:
@@ -24,3 +30,7 @@ def build_rag_prompt(question: str, chunks: list[dict]) -> str:
         f"### Question\n{question}\n\n"
         f"### Answer"
     )
+
+
+def build_summary_prompt(content: str) -> str:
+    return SUMMARY_PROMPT_TEMPLATE.format(content=content)

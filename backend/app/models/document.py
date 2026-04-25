@@ -26,6 +26,7 @@ class Document(Base):
         UUID(as_uuid=True), ForeignKey("files.id", ondelete="CASCADE"), nullable=False, index=True
     )
     content: Mapped[str | None] = mapped_column(Text, nullable=True)
+    summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[ExtractionStatus] = mapped_column(
         Enum(ExtractionStatus), nullable=False, default=ExtractionStatus.pending
     )
